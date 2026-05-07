@@ -1,7 +1,7 @@
 {
-  "name": "15-card-multiplayer-logger",
-  "version": "1.0.0",
-  "description": "Multiplayer 15 card game logger for PBAT",
+  "name": "15-card-multiplayer-clean",
+  "version": "1.1.0",
+  "description": "Multiplayer 15 card game logger",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

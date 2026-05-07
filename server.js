@@ -1,12 +1,16 @@
 const express = require("express");
 const http = require("http");
 const { Server } = require("socket.io");
+const fs = require("fs");
+const path = require("path");
 
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
 
 app.use(express.static("public"));
+
+const DATA_FILE = path.join(__dirname, "stats.json");
 
 const winningCombos = [
   [1,5,9],
@@ -19,9 +23,24 @@ const winningCombos = [
   [4,5,6]
 ];
 
+function defaultStats() {
+  return { p1Wins: 0, p2Wins: 0, draws: 0, totalGames: 0, history: [] };
+}
+
+function loadStats() {
+  try {
+    if (fs.existsSync(DATA_FILE)) {
+      return JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
+    }
+  } catch (err) {
+    console.log("Could not load stats.json, starting fresh.");
+  }
+  return defaultStats();
+}
+
 let game = {
-  players: {},
-  playerOrder: [],
+  players: { 1: null, 2: null },
+  socketToPlayer: {},
   currentPlayer: 1,
   p1Cards: [],
   p2Cards: [],
@@ -30,14 +49,20 @@ let game = {
   gameOver: false,
   winner: null,
   winningCombo: null,
-  stats: {
-    p1Wins: 0,
-    p2Wins: 0,
-    draws: 0,
-    totalGames: 0,
-    history: []
-  }
+  stats: loadStats()
 };
+
+function saveStats() {
+  try {
+    fs.writeFileSync(DATA_FILE, JSON.stringify(game.stats, null, 2));
+  } catch (err) {
+    console.log("Could not save stats.json:", err.message);
+  }
+}
+
+function playerCount() {
+  return Object.values(game.players).filter(Boolean).length;
+}
 
 function publicGameState() {
   return {
@@ -50,7 +75,9 @@ function publicGameState() {
     winner: game.winner,
     winningCombo: game.winningCombo,
     stats: game.stats,
-    playerCount: game.playerOrder.length
+    playerCount: playerCount(),
+    player1Connected: Boolean(game.players[1]),
+    player2Connected: Boolean(game.players[2])
   };
 }
 
@@ -74,7 +101,6 @@ function createStrategyNote(player, num, cards) {
       if (ownedInCombo.length >= 1 && blocked.length === 0) {
         possible.push(`${combo.join(" + ")} = 15`);
       }
-
       if (ownedInCombo.length === 2 && missing.length === 1 && blocked.length === 0) {
         notes.push(`This creates a threat: ${ownedInCombo.join(" + ")} + ${missing[0]} = 15.`);
       }
@@ -114,13 +140,13 @@ function finishGame(result, combo) {
   else game.stats.draws++;
 
   game.stats.totalGames++;
-
   game.stats.history.push({
     gameNumber: game.stats.totalGames,
     result,
     combo: combo ? combo.join(" + ") + " = 15" : "None",
     moves: game.moveLog.map(m => `T${m.turn}: P${m.player} picked ${m.picked}`).join("; ")
   });
+  saveStats();
 }
 
 function resetRound() {
@@ -134,26 +160,35 @@ function resetRound() {
   game.winningCombo = null;
 }
 
-io.on("connection", socket => {
-  let assignedPlayer = null;
-
-  if (game.playerOrder.length < 2) {
-    assignedPlayer = game.playerOrder.length + 1;
-    game.players[socket.id] = assignedPlayer;
-    game.playerOrder.push(socket.id);
+function assignPlayer(socket) {
+  if (!game.players[1]) {
+    game.players[1] = socket.id;
+    game.socketToPlayer[socket.id] = 1;
+    return 1;
   }
+  if (!game.players[2]) {
+    game.players[2] = socket.id;
+    game.socketToPlayer[socket.id] = 2;
+    return 2;
+  }
+  return null;
+}
+
+io.on("connection", socket => {
+  const assignedPlayer = assignPlayer(socket);
 
   socket.emit("assignedPlayer", assignedPlayer);
   io.emit("gameState", publicGameState());
 
   socket.on("pickCard", num => {
-    const player = game.players[socket.id];
+    const player = game.socketToPlayer[socket.id];
 
     if (!player) return;
     if (game.gameOver) return;
     if (player !== game.currentPlayer) return;
     if (game.picked[num]) return;
     if (num < 1 || num > 9) return;
+    if (playerCount() < 2) return;
 
     const cards = player === 1 ? game.p1Cards : game.p2Cards;
     cards.push(num);
@@ -188,30 +223,19 @@ io.on("connection", socket => {
   });
 
   socket.on("clearStats", () => {
-    game.stats = {
-      p1Wins: 0,
-      p2Wins: 0,
-      draws: 0,
-      totalGames: 0,
-      history: []
-    };
+    game.stats = defaultStats();
+    saveStats();
     resetRound();
     io.emit("gameState", publicGameState());
   });
 
   socket.on("disconnect", () => {
-    const idx = game.playerOrder.indexOf(socket.id);
-    if (idx !== -1) {
-      game.playerOrder.splice(idx, 1);
-      delete game.players[socket.id];
+    const player = game.socketToPlayer[socket.id];
 
-      // Reassign remaining connected player to Player 1.
-      const remaining = game.playerOrder[0];
-      game.players = {};
-      if (remaining) game.players[remaining] = 1;
-
-      resetRound();
-      io.emit("playerDisconnected");
+    if (player) {
+      game.players[player] = null;
+      delete game.socketToPlayer[socket.id];
+      io.emit("playerDisconnected", player);
       io.emit("gameState", publicGameState());
     }
   });

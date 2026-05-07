@@ -3,151 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Multiplayer 15 Card Game Logger</title>
+  <title>Multiplayer 15 Card Game</title>
   <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f4f4f4;
-      margin: 0;
-      padding: 20px;
-      color: #222;
-    }
-
-    .container {
-      max-width: 1100px;
-      margin: auto;
-      background: white;
-      padding: 20px;
-      border-radius: 14px;
-      box-shadow: 0 0 12px rgba(0,0,0,0.12);
-    }
-
+    body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 20px; color: #222; }
+    .container { max-width: 1100px; margin: auto; background: white; padding: 20px; border-radius: 14px; box-shadow: 0 0 12px rgba(0,0,0,0.12); }
     h1, h2, h3 { margin-top: 0; }
-
-    .status {
-      padding: 12px;
-      border-radius: 10px;
-      background: #eef2ff;
-      border: 1px solid #c7d2fe;
-      margin-bottom: 15px;
-      font-weight: bold;
-    }
-
-    .winner {
-      display: none;
-      padding: 12px;
-      border-radius: 10px;
-      background: #dcfce7;
-      border: 1px solid #86efac;
-      margin-bottom: 15px;
-      font-weight: bold;
-    }
-
-    .top-info {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-
-    .box {
-      background: #f9f9f9;
-      padding: 14px;
-      border-radius: 10px;
-      border: 1px solid #ddd;
-    }
-
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(3, 95px);
-      gap: 12px;
-      justify-content: center;
-      margin: 20px 0;
-    }
-
-    button.card {
-      height: 75px;
-      font-size: 1.8rem;
-      font-weight: bold;
-      border: none;
-      border-radius: 12px;
-      background: #2563eb;
-      color: white;
-      cursor: pointer;
-    }
-
+    .status { padding: 12px; border-radius: 10px; background: #eef2ff; border: 1px solid #c7d2fe; margin-bottom: 15px; font-weight: bold; }
+    .winner { display: none; padding: 12px; border-radius: 10px; background: #dcfce7; border: 1px solid #86efac; margin-bottom: 15px; font-weight: bold; }
+    .top-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .box { background: #f9f9f9; padding: 14px; border-radius: 10px; border: 1px solid #ddd; }
+    .cards { display: grid; grid-template-columns: repeat(3, 95px); gap: 12px; justify-content: center; margin: 20px 0; }
+    button.card { height: 75px; font-size: 1.8rem; font-weight: bold; border: none; border-radius: 12px; background: #2563eb; color: white; cursor: pointer; }
     button.card:hover { background: #1e40af; }
-
-    button.card:disabled {
-      background: #aaa;
-      cursor: not-allowed;
-    }
-
-    button.card.taken1 {
-      background: #93c5fd;
-      color: #1e3a8a;
-    }
-
-    button.card.taken2 {
-      background: #fecaca;
-      color: #7f1d1d;
-    }
-
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin: 15px 0;
-    }
-
-    .controls button {
-      padding: 10px 14px;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: bold;
-    }
-
+    button.card:disabled { background: #aaa; cursor: not-allowed; }
+    button.card.taken1 { background: #93c5fd; color: #1e3a8a; }
+    button.card.taken2 { background: #fecaca; color: #7f1d1d; }
+    .taken-label { font-size: 0.8rem; display: block; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 15px 0; }
+    .controls button { padding: 10px 14px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
     .reset { background: #16a34a; color: white; }
     .clear { background: #dc2626; color: white; }
-    .copy { background: #7c3aed; color: white; }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 12px 0;
-      font-size: 0.95rem;
-    }
-
-    th, td {
-      border: 1px solid #ccc;
-      padding: 8px;
-      text-align: left;
-      vertical-align: top;
-    }
-
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.95rem; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; vertical-align: top; }
     th { background: #e5e7eb; }
-
     .player1 { color: #1d4ed8; font-weight: bold; }
     .player2 { color: #b91c1c; font-weight: bold; }
-
     .small { font-size: 0.9rem; color: #444; }
-
-    textarea {
-      width: 100%;
-      height: 190px;
-      margin-top: 10px;
-      font-family: monospace;
-      padding: 10px;
-      border-radius: 8px;
-      border: 1px solid #ccc;
-    }
-
-    .math-list {
-      columns: 2;
-      line-height: 1.7;
-    }
-
+    .math-list { columns: 2; line-height: 1.7; }
     @media (max-width: 600px) {
       .cards { grid-template-columns: repeat(3, 1fr); }
       button.card { height: 65px; }
@@ -157,29 +39,17 @@
 </head>
 <body>
   <div class="container">
-    <h1>Multiplayer 15 Card Game Logger</h1>
-    <p class="small">Two players can join from two different devices using the same website link. Player 1 and Player 2 take turns picking cards.</p>
+    <h1>Multiplayer 15 Card Game</h1>
+    <p class="small">Two players can join from different devices. Take turns choosing cards. First player to get three cards that add to 15 wins.</p>
 
     <div class="status" id="statusBox">Connecting...</div>
     <div class="winner" id="winnerBox"></div>
 
     <div class="top-info">
-      <div class="box">
-        <h3>Your Role</h3>
-        <div id="roleDisplay">Waiting...</div>
-      </div>
-      <div class="box">
-        <h3>Current Turn</h3>
-        <div id="turnDisplay">Waiting...</div>
-      </div>
-      <div class="box">
-        <h3>Player 1 Cards</h3>
-        <div id="p1Cards">None yet</div>
-      </div>
-      <div class="box">
-        <h3>Player 2 Cards</h3>
-        <div id="p2Cards">None yet</div>
-      </div>
+      <div class="box"><h3>Your Role</h3><div id="roleDisplay">Waiting...</div></div>
+      <div class="box"><h3>Current Turn</h3><div id="turnDisplay">Waiting...</div></div>
+      <div class="box"><h3>Player 1 Cards</h3><div id="p1Cards">None yet</div></div>
+      <div class="box"><h3>Player 2 Cards</h3><div id="p2Cards">None yet</div></div>
     </div>
 
     <h2>Cards</h2>
@@ -187,8 +57,7 @@
 
     <div class="controls">
       <button class="reset" onclick="newGame()">Start New Game</button>
-      <button class="copy" onclick="generateReport()">Generate PBAT Report</button>
-      <button class="clear" onclick="clearStats()">Clear All Statistics</button>
+      <button class="clear" onclick="clearStats()">Clear Statistics</button>
     </div>
 
     <h2>Winning Combinations</h2>
@@ -203,97 +72,55 @@
       4 + 5 + 6 = 15
     </div>
 
-    <h2>Move Log for Current Game</h2>
+    <h2>Move Log</h2>
     <table>
-      <thead>
-        <tr>
-          <th>Turn</th>
-          <th>Player</th>
-          <th>Picked</th>
-          <th>Player's Cards After Pick</th>
-          <th>Math / Strategy Note</th>
-        </tr>
-      </thead>
+      <thead><tr><th>Turn</th><th>Player</th><th>Picked</th><th>Player's Cards After Pick</th><th>Math / Strategy Note</th></tr></thead>
       <tbody id="moveLog"></tbody>
     </table>
 
     <h2>Statistics</h2>
     <table>
-      <thead>
-        <tr>
-          <th>Result</th>
-          <th>Number of Games</th>
-          <th>Percentage Calculation</th>
-          <th>Percentage</th>
-        </tr>
-      </thead>
+      <thead><tr><th>Result</th><th>Number of Games</th><th>Percentage Calculation</th><th>Percentage</th></tr></thead>
       <tbody id="statsTable"></tbody>
     </table>
 
     <h2>Completed Game History</h2>
     <table>
-      <thead>
-        <tr>
-          <th>Game #</th>
-          <th>Result</th>
-          <th>Winning Combo</th>
-          <th>Moves</th>
-        </tr>
-      </thead>
+      <thead><tr><th>Game #</th><th>Result</th><th>Winning Combo</th><th>Moves</th></tr></thead>
       <tbody id="historyTable"></tbody>
     </table>
-
-    <h2>PBAT Report Text</h2>
-    <textarea id="reportBox" placeholder="Click Generate PBAT Report after playing games..."></textarea>
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
   <script>
     const socket = io();
     let myPlayer = null;
-    let latestState = null;
 
     socket.on("assignedPlayer", player => {
       myPlayer = player;
       document.getElementById("roleDisplay").textContent = player ? `Player ${player}` : "Spectator";
     });
 
-    socket.on("playerDisconnected", () => {
-      alert("A player disconnected. The round has reset.");
+    socket.on("playerDisconnected", player => {
+      console.log(`Player ${player} disconnected.`);
     });
 
-    socket.on("gameState", state => {
-      latestState = state;
-      render(state);
-    });
+    socket.on("gameState", state => render(state));
 
-    function pickCard(num) {
-      socket.emit("pickCard", num);
-    }
-
-    function newGame() {
-      socket.emit("newGame");
-    }
-
+    function pickCard(num) { socket.emit("pickCard", num); }
+    function newGame() { socket.emit("newGame"); }
     function clearStats() {
-      if (confirm("Clear all statistics for everyone?")) {
-        socket.emit("clearStats");
-      }
+      if (confirm("Clear all completed game statistics?")) socket.emit("clearStats");
     }
 
     function render(state) {
       const status = document.getElementById("statusBox");
-      if (!myPlayer) {
-        status.textContent = `You are watching as a spectator. Players connected: ${state.playerCount}/2`;
-      } else if (state.playerCount < 2) {
-        status.textContent = `You are Player ${myPlayer}. Waiting for another player to join...`;
-      } else if (state.gameOver) {
-        status.textContent = "Game over. Start a new game to play again.";
-      } else if (state.currentPlayer === myPlayer) {
-        status.textContent = `Your turn, Player ${myPlayer}. Pick a card.`;
-      } else {
-        status.textContent = `Waiting for Player ${state.currentPlayer} to pick.`;
-      }
+
+      if (!myPlayer) status.textContent = `You are watching as a spectator. Players connected: ${state.playerCount}/2`;
+      else if (state.playerCount < 2) status.textContent = `You are Player ${myPlayer}. Waiting for another player to join.`;
+      else if (state.gameOver) status.textContent = "Game over. Start a new game to play again.";
+      else if (state.currentPlayer === myPlayer) status.textContent = `Your turn, Player ${myPlayer}. Pick a card.`;
+      else status.textContent = `Waiting for Player ${state.currentPlayer} to pick.`;
 
       document.getElementById("turnDisplay").textContent = state.gameOver ? "Game Over" : `Player ${state.currentPlayer}`;
       document.getElementById("p1Cards").textContent = state.p1Cards.length ? state.p1Cards.join(", ") : "None yet";
@@ -305,9 +132,7 @@
         winnerBox.textContent = state.winningCombo
           ? `${state.winner}: ${state.winningCombo.join(" + ")} = 15`
           : `${state.winner}: all cards were picked and no player got 15.`;
-      } else {
-        winnerBox.style.display = "none";
-      }
+      } else winnerBox.style.display = "none";
 
       renderCards(state);
       renderMoveLog(state.moveLog);
@@ -322,24 +147,20 @@
       for (let i = 1; i <= 9; i++) {
         const btn = document.createElement("button");
         btn.className = "card";
-        btn.textContent = i;
 
         if (state.picked[i] === 1) {
-          btn.textContent = "";
+          btn.innerHTML = `<span class="taken-label">P1</span>`;
           btn.classList.add("taken1");
           btn.title = "Taken by Player 1";
         } else if (state.picked[i] === 2) {
-          btn.textContent = "";
+          btn.innerHTML = `<span class="taken-label">P2</span>`;
           btn.classList.add("taken2");
           btn.title = "Taken by Player 2";
+        } else {
+          btn.textContent = i;
         }
 
-        btn.disabled =
-          state.gameOver ||
-          state.picked[i] ||
-          myPlayer !== state.currentPlayer ||
-          state.playerCount < 2;
-
+        btn.disabled = state.gameOver || state.picked[i] || myPlayer !== state.currentPlayer || state.playerCount < 2;
         btn.onclick = () => pickCard(i);
         cardsDiv.appendChild(btn);
       }
@@ -348,16 +169,9 @@
     function renderMoveLog(log) {
       const tbody = document.getElementById("moveLog");
       tbody.innerHTML = "";
-
       log.forEach(m => {
         const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${m.turn}</td>
-          <td class="${m.player === 1 ? "player1" : "player2"}">Player ${m.player}</td>
-          <td>${m.picked}</td>
-          <td>${m.cards.join(", ")}</td>
-          <td>${m.note}</td>
-        `;
+        tr.innerHTML = `<td>${m.turn}</td><td class="${m.player === 1 ? "player1" : "player2"}">Player ${m.player}</td><td>${m.picked}</td><td>${m.cards.join(", ")}</td><td>${m.note}</td>`;
         tbody.appendChild(tr);
       });
     }
@@ -366,97 +180,25 @@
       const total = stats.totalGames;
       const tbody = document.getElementById("statsTable");
       tbody.innerHTML = "";
-
-      const rows = [
-        ["Player 1 Wins", stats.p1Wins],
-        ["Player 2 Wins", stats.p2Wins],
-        ["No Winner / Draw", stats.draws]
-      ];
-
-      rows.forEach(([label, count]) => {
+      [["Player 1 Wins", stats.p1Wins], ["Player 2 Wins", stats.p2Wins], ["No Winner / Draw", stats.draws]].forEach(([label, count]) => {
         const percent = total === 0 ? 0 : ((count / total) * 100).toFixed(1);
         const calc = total === 0 ? "0 ÷ 0 = N/A" : `${count} ÷ ${total} × 100`;
         const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${label}</td>
-          <td>${count}</td>
-          <td>${calc}</td>
-          <td>${percent}%</td>
-        `;
+        tr.innerHTML = `<td>${label}</td><td>${count}</td><td>${calc}</td><td>${percent}%</td>`;
         tbody.appendChild(tr);
       });
-
       const totalRow = document.createElement("tr");
-      totalRow.innerHTML = `
-        <th>Total Games</th>
-        <th>${total}</th>
-        <th></th>
-        <th>${total === 0 ? "0%" : "100%"}</th>
-      `;
+      totalRow.innerHTML = `<th>Total Games</th><th>${total}</th><th></th><th>${total === 0 ? "0%" : "100%"}</th>`;
       tbody.appendChild(totalRow);
     }
 
     function renderHistory(history) {
       const tbody = document.getElementById("historyTable");
       tbody.innerHTML = "";
-
       history.forEach(g => {
         const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${g.gameNumber}</td>
-          <td>${g.result}</td>
-          <td>${g.combo}</td>
-          <td>${g.moves}</td>
-        `;
+        tr.innerHTML = `<td>${g.gameNumber}</td><td>${g.result}</td><td>${g.combo}</td><td>${g.moves}</td>`;
         tbody.appendChild(tr);
-      });
-    }
-
-    function generateReport() {
-      if (!latestState) return;
-
-      const stats = latestState.stats;
-      const total = stats.totalGames;
-      const p1Percent = total === 0 ? 0 : ((stats.p1Wins / total) * 100).toFixed(1);
-      const p2Percent = total === 0 ? 0 : ((stats.p2Wins / total) * 100).toFixed(1);
-      const drawPercent = total === 0 ? 0 : ((stats.draws / total) * 100).toFixed(1);
-
-      const report = `PBAT Multiplayer Game Data Report
-
-I used a digital multiplayer version of the 15 card game to collect data. Two players joined from different devices, took turns picking cards, and the website recorded every move. When a card was picked, it disappeared from the available card space, which made it easier to see which cards were already taken.
-
-Total games played: ${total}
-
-Player 1 wins: ${stats.p1Wins}
-Calculation: ${stats.p1Wins} ÷ ${total || 1} × 100 = ${p1Percent}%
-
-Player 2 wins: ${stats.p2Wins}
-Calculation: ${stats.p2Wins} ÷ ${total || 1} × 100 = ${p2Percent}%
-
-No winner / draws: ${stats.draws}
-Calculation: ${stats.draws} ÷ ${total || 1} × 100 = ${drawPercent}%
-
-The possible winning combinations are:
-1 + 5 + 9 = 15
-1 + 6 + 8 = 15
-2 + 4 + 9 = 15
-2 + 5 + 8 = 15
-2 + 6 + 7 = 15
-3 + 4 + 8 = 15
-3 + 5 + 7 = 15
-4 + 5 + 6 = 15
-
-The number 5 appears in 4 out of the 8 possible winning combinations.
-Calculation: 4 ÷ 8 × 100 = 50%
-
-This means 5 is part of half of all possible winning triples, so it is one of the strongest cards to choose. The game data helped me compare how often Player 1 won, Player 2 won, or no player got 15.`;
-
-      document.getElementById("reportBox").value = report;
-
-      navigator.clipboard.writeText(report).then(() => {
-        alert("PBAT report copied to clipboard.");
-      }).catch(() => {
-        alert("Report generated. Copy it from the box.");
       });
     }
   </script>
